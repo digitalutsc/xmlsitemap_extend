@@ -3,5 +3,7 @@
   "type": "drupal-module",
   "description": "Custom logic to alter xmlsitemap links based on field values ",
   "keywords": ["Drupal"],
-  "require": {}
+  "require": {
+    "drupal/xmlsitemap": "^1.0 || ^2.0"
+  }
 }

@@ -16,6 +16,7 @@ function xmlsitemap_extend_xmlsitemap_link_alter(array &$link) {
 
   if ($link['type'] == 'node') {
     $node = Node::load($link['id']);
+    $is_page = FALSE;
 
     if ($node && $node->hasField("field_model") && !$node->get("field_model")->isEmpty()) {
       $referenced_entities = $node->get("field_model")->referencedEntities();
@@ -24,12 +25,20 @@ function xmlsitemap_extend_xmlsitemap_link_alter(array &$link) {
         $first_entity = $referenced_entities[0];
         $entity_label = $first_entity->label();
         if ($entity_label == "Page") {
+          $is_page = TRUE;
           $link['status'] = 0;
           // Safety measure.
           $link['access'] = 0;
         }
       }
 
+    }
+
+    // XML sitemap keeps a link's stored status when the node is saved again,
+    // so a node that is no longer a page would stay excluded. Links without
+    // an inclusion override follow their content type's setting.
+    if (!$is_page && empty($link['status_override']) && isset($link['status_default'])) {
+      $link['status'] = $link['status_default'];
     }
   }
 
